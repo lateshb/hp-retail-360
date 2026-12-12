@@ -118,7 +118,7 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
 
 <!-- 2 KIT -->
 <section id="kit">
-  <div class="lead"><b>Step 2: anchor first, then the kit.</b> A module gets capex only when a demand anchor is signed. Modules are pre-cleared (layout, PESO check, power, partner from HPCL's EOI panel, standard terms); switch them on or off and the fit, money and payback update.</div>
+  <div class="lead"><b>Step 2: anchor first, then the kit.</b> Capex-heavy modules (EV, food court, vehicle care, truck rest) get capex only when a demand anchor is signed; zero-capex micro-kits (parcels, 5 kg LPG, bank kiosk, PUC, farm inputs) can run on counter space at any outlet. Modules are pre-cleared (layout, PESO check, power, partner from HPCL's EOI panel, standard terms); switch them on or off and the fit, money and payback update.</div>
   <div class="grid g2">
     <div class="card">
       <h3 id="kitTitle">Outlet</h3>
@@ -150,13 +150,15 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
       <div>
         <div class="small">Hours a day booked by a fleet on take-or-pay (paid whether used or not)</div>
         <input type="range" id="blk" min="0" max="12" step="1" value="8">
-        <div class="small">Walk-in use today (public average 1–5%)</div>
+        <div class="small">Fleet discount on the booked block: <b id="discV">40%</b></div>
+        <input type="range" id="disc" min="0" max="60" step="5" value="40">
+        <div class="small">Walk-in use on the other hours (public average 1–5%)</div>
         <input type="range" id="walk" min="1" max="8" step="1" value="3">
         <div class="ok" id="evMsg"></div>
       </div>
       <div>
         <div class="util" id="util"></div>
-        <div class="ulab"><div>Walk-in only</div><div>With fleet block</div><div>HPCL's bar</div></div>
+        <div class="ulab"><div>Walk-in only</div><div>With fleet block (revenue-equivalent)</div><div>HPCL's band</div></div>
       </div>
     </div>
   </div>
@@ -169,9 +171,9 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
     <h3>How a complaint moves</h3>
     <div class="flow">
       <div><b>1 · Raise</b>Scan the outlet QR or open HP Pay; pick the service</div>
-      <div><b>2 · Route</b>Goes to the dealer or partner that runs it, with a fix-time target</div>
+      <div><b>2 · Route</b>Goes to the dealer or partner that runs it, with a fix-time target in the standard contract</div>
       <div><b>3 · Fix</b>Partner or dealer closes it; customer confirms</div>
-      <div><b>4 · Escalate</b>Missed target goes to the field officer's queue</div>
+      <div><b>4 · Escalate</b>Missed target: penalty to the partner and a flag in the field officer's queue; repeat misses = replace the partner</div>
       <div><b>5 · Learn</b>Repeat misses lower the module's score at re-fit</div>
     </div>
   </div>
@@ -183,7 +185,7 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
 
 <!-- 4 FIELD -->
 <section id="field">
-  <div class="lead"><b>Step 4: one desk for dealers, partners and field officers.</b> Partners are empanelled once by HPCL; dealers switch modules on from a catalogue and see one settlement; field officers get a queue of exceptions instead of a fixed visit rota.</div>
+  <div class="lead"><b>Step 4: one desk for dealers, partners and field officers.</b> Partners are empanelled once through HPCL's open EOI; each site runs a quick mini-bid among panelled partners. Dealers choose rent or revenue share and see one settlement. Field officers keep their statutory checks and get a queue that decides the extra visits.</div>
   <div class="grid g2">
     <div class="card">
       <h3>Field officer queue · Pune region <span class="tag">sorted by risk</span></h3>
@@ -197,7 +199,7 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
       <div class="card" style="margin-top:14px">
         <h3>Dealer settlement · <span id="setlName" style="color:var(--ink)"></span> <span class="tag">this month</span></h3>
         <table id="setl"></table>
-        <div class="small" style="margin-top:6px">CSA referral pay is funded by partners and paid only on completed, unrefunded services.</div>
+        <div class="small" style="margin-top:6px">CSA incentive is paid on the outlet's service score (complaints fixed in time, audit marks), not on selling partner services.</div>
       </div>
     </div>
   </div>
@@ -213,7 +215,7 @@ footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;col
   </div>
 </section>
 </main>
-<footer>Prototype by Team Hell Power for HPCL Power Lab 3.0 (Retail). <b>All outlet names and figures are invented sample data, not HPCL data.</b> Money figures follow an illustrative template: partner modules pay a site fee (~8% of sales) shared 60:40 dealer:HPCL; dealers may choose fixed rent instead. Real terms come from EOI bids and the pilot.</footer>
+<footer>Prototype by Team Hell Power for HPCL Power Lab 3.0 (Retail). <b>All outlet names and figures are invented sample data, not HPCL data.</b> Money figures follow an illustrative template: partner modules pay a site fee set by a per-site mini-bid (sample uses ~8% of sales), shared 60:40 dealer:HPCL; dealers may choose fixed rent instead.</footer>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -240,16 +242,16 @@ const MOD=[
  {k:'qsr',n:'QSR / food court (empanelled brand)',d:'food',area:140,kva:45,w:2500,cap:[40,0,5],c:1.0,rec:'H'},
  {k:'tea',n:'Tea & snacks counter',d:'food',area:20,kva:5,w:300,cap:[0,0,4],c:0.3,rec:'UR'},
  {k:'care',n:'Quick vehicle care (Petromin-type)',d:'care',area:160,kva:25,w:1500,cap:[30,0,0],c:0.6,rec:'HU'},
- {k:'puc',n:'PUC check, tyres & air',d:'care',area:15,kva:5,w:0,cap:[0,0,3],c:0.25,rec:'HUR'},
+ {k:'puc',n:'PUC, tyres & air (micro-kit)',d:'care',area:15,kva:5,w:0,cap:[0,0,3],c:0.25,rec:'HUR'},
  {k:'ev',n:'EV fast charging 2 × 60 kW',d:'ev',area:40,kva:150,w:0,cap:[0,38,0],c:0,rec:'HU',ev:1},
  {k:'rest',n:'Truck rest + bookable parking',d:'rest',area:1500,kva:10,w:3000,cap:[0,20,5],c:0.8,rec:'H'},
  {k:'fleet',n:'Fleet desk (DT Plus card, fleet billing)',d:'rest',area:8,kva:2,w:0,cap:[0,2,0],c:0.3,rec:'H'},
- {k:'bank',n:'Bank kiosk / ATM',d:'local',area:6,kva:2,w:0,cap:[0,0,0],c:0.15,rec:'UR'},
- {k:'parcel',n:'Parcel pick-up & drop point',d:'local',area:6,kva:1,w:0,cap:[0,0,.5],c:0.1,rec:'UR'},
- {k:'lpg',n:'5 kg LPG + lubes counter',d:'local',area:10,kva:0,w:0,cap:[0,0,1],c:0.2,rec:'R'},
- {k:'agri',n:'Farm inputs & diesel credit desk',d:'local',area:25,kva:2,w:0,cap:[0,0,2],c:0.25,rec:'R'},
+ {k:'bank',n:'Bank kiosk / ATM (micro-kit)',d:'local',area:6,kva:2,w:0,cap:[0,0,0],c:0.15,rec:'UR'},
+ {k:'parcel',n:'Parcel pick-up & drop (micro-kit)',d:'local',area:6,kva:1,w:0,cap:[0,0,.5],c:0.1,rec:'UR'},
+ {k:'lpg',n:'5 kg LPG + lubes (micro-kit)',d:'local',area:10,kva:0,w:0,cap:[0,0,1],c:0.2,rec:'R'},
+ {k:'agri',n:'Farm inputs desk (micro-kit)',d:'local',area:25,kva:2,w:0,cap:[0,0,2],c:0.25,rec:'R'},
 ];
-let cur=OUT[0], on={}, blk=8, walk=3;
+let cur=OUT[0], on={}, blk=8, walk=3, disc=40;
 function score(o){ // simple fit score 0-100
   const t=o.fuel/8.2, f=o.fleet, l=Math.min(100,o.land/40), p=Math.min(100,o.kva/2.5), dmax=Math.max(...Object.values(o.dem))*60;
   return Math.round(.25*t+.25*f+.2*l+.15*p+.15*dmax);
@@ -285,7 +287,7 @@ function pick(id){cur=OUT.find(o=>o.id===id);on={};MOD.forEach(m=>{if(m.rec.incl
 function fits(m){return m.area<=cur.land*0.9 && m.kva<=cur.kva}
 function totals(){let a=0,k=0,w=0,cap=[0,0,0],c=0;MOD.forEach(m=>{if(!on[m.k])return;a+=m.area;k+=m.kva;w+=m.w;m.cap.forEach((v,i)=>cap[i]+=v);c+=m.ev?evContr():m.c*cur.dem[m.d];});return{a,k,w,cap,c}}
 function siteOK(){const t=totals();return t.a<=cur.land&&t.k<=cur.kva&&t.w<=cur.water}
-function util(){return Math.min(95,(on.ev?blk/24*100:0)+walk*(1-blk/24))}
+function util(){return Math.min(95,(on.ev?blk/24*100*(1-disc/100):0)+walk*(1-blk/24))} // revenue-equivalent use
 function evContr(){ // 120 kW, 70% avg power draw, ₹7/kWh margin (illustrative)
   const u=util()/100, kwh=120*24*u*0.7; return kwh*30*7/1e5;}
 function render(){drawMap();drawFitTable();
@@ -309,10 +311,10 @@ function render(){drawMap();drawFitTable();
   $('#util').innerHTML=`<div class="band" style="bottom:${y(15)}px;height:${y(25)-y(15)}px"><em>15–25%</em></div><div class="ax" style="bottom:${y(0)-6}px">0%</div><div class="ax" style="bottom:${y(20)-6}px">20%</div><div class="ax" style="bottom:${y(40)-6}px">40%</div>`+
     `<div class="b" style="height:${y(base)}px"><span>${base}%</span></div><div class="b me" style="height:${y(on.ev?u:base)}px"><span>${Math.round(on.ev?u:base)}%</span></div><div class="b" style="height:${y(20)}px;background:#A9D3AC"><span>15–25%</span></div>`;
   $('#evMsg').className=u>=15&&on.ev?'ok':'warn';
-  $('#evMsg').innerHTML=on.ev?`${blk} booked hours pay for ${Math.round(blk/24*100)}% of the charger's day. With walk-in use on the other hours, paid use reaches <b>${Math.round(u)}%</b> ${u>=15?'— above HPCL\'s 15% bar.':'— still below HPCL\'s 15% bar.'} Contribution ≈ <b>${inr(evContr())}</b>/month.`:'Switch on the EV module to see the effect of a fleet block.';
+  $('#evMsg').innerHTML=on.ev?`${blk} booked hours = ${Math.round(blk/24*100)}% of the day; at a ${disc}% fleet discount that earns like <b>${(blk/24*(100-disc)).toFixed(0)}%</b> use at full price. With walk-ins on the other hours: <b>${Math.round(u)}%</b> revenue-equivalent ${u>=15?'— above HPCL\'s 15% bar.':'— still below HPCL\'s 15% bar.'} Contribution ≈ <b>${inr(evContr())}</b>/month.`:'Switch on the EV module to see the effect of a fleet block.';
   $('#setlName').textContent=cur.name; drawSettle();
 }
-$('#blk').oninput=e=>{blk=+e.target.value;render()}; $('#walk').oninput=e=>{walk=+e.target.value;render()};
+$('#blk').oninput=e=>{blk=+e.target.value;render()}; $('#disc').oninput=e=>{disc=+e.target.value;$('#discV').textContent=disc+'%';render()}; $('#walk').oninput=e=>{walk=+e.target.value;render()};
 // ---------- promise ----------
 const PROM=[['Fuel (quantity / quality)','Dealer',38,'2 h','1.5 h',92],['EV charging','CPO partner',21,'4 h','6.5 h',61],['Food court','QSR partner',17,'24 h','20 h',82],['Vehicle care','Care partner',9,'24 h','30 h',67],['Truck parking','Dealer',6,'2 h','1 h',100],['Washrooms','Dealer',14,'4 h','5 h',71]];
 function drawProm(){let h='<tr><th>Service</th><th>Run by</th><th>Complaints</th><th>Target</th><th>Median fix</th><th>Fixed in target</th></tr>';
@@ -324,7 +326,7 @@ function drawQueue(){$('#queue').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i
 function drawSettle(){const t=totals();let rows=MOD.filter(m=>on[m.k]).map(m=>{const c=m.ev?evContr():m.c*cur.dem[m.d];return [m.n,c,c*.6]});
   let h='<tr><th>Module</th><th>Contribution</th><th>Dealer 60%</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${inr(r[1])}</td><td><b>${inr(r[2])}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${inr(t.c)}</b></td><td><b>${inr(t.c*.6)}</b></td></tr>`;$('#setl').innerHTML=h;}
 // ---------- pilot ----------
-function drawPilot(){const K=[['₹3.9 L','Non-fuel site income / outlet / month','+₹2.0 L vs control outlets',1],['31%','EV charger utilisation (fleet-block sites)','from 3%',1],['84%','Complaints fixed within target','from 58%',1],['+6%','Fleet diesel volume (enrolled fleets)','vs same months last year',1]];
+function drawPilot(){const K=[['₹3.9 L','Non-fuel site income / outlet / month','+₹2.0 L vs control outlets',1],['22%','Charger use, revenue-equivalent (fleet-block sites)','from 3% walk-in only',1],['84%','Complaints fixed within target','from 58%',1],['+6%','Fleet diesel volume (enrolled fleets)','vs same months last year',1]];
   $('#pkpi').innerHTML=K.map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div><div class="d up">${k[2]}</div></div>`).join('');
   const base=[1.7,1.8,1.8,1.9,1.9,1.9], pil=[1.8,2.1,2.6,3.1,3.6,3.9];const X=i=>50+i*86, Y=v=>190-v*34;
   let h='';[0,1,2,3,4,5].forEach(v=>{h+=`<line x1="40" x2="510" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F6"/><text x="30" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#8A93A3">${v}</text>`});
