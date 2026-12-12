@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HP Retail 360 · Outlet Kit Builder (prototype)</title>
+<style>
+:root{--blue:#1D4384;--blue2:#2B5BB0;--tint:#EAF0F9;--tint2:#F5F8FC;--red:#EA2127;--ink:#1A1F2B;--grey:#5B6270;--line:#DCE2EC;--good:#2E7D32;--warn:#B36200;--bad:#C62828;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:#F3F5F9;color:var(--ink);font:14px/1.45 "Segoe UI",Calibri,system-ui,-apple-system,Roboto,Arial,sans-serif}
+header{background:var(--blue);color:#fff;padding:14px 18px 0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:7px;background:#fff;display:grid;place-items:center;flex:none}
+.logo b{color:var(--blue);font-size:15px;letter-spacing:-.5px;border:2px solid var(--blue);border-radius:50%;width:28px;height:28px;display:grid;place-items:center}
+h1{font-size:18px;margin:0;font-weight:700}
+.sub{font-size:12px;opacity:.85}
+.sample{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+nav{display:flex;gap:2px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+nav button{background:transparent;border:0;color:#C9D6EE;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button.on{background:#F3F5F9;color:var(--blue)}
+nav button .n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.18);font-size:11px;margin-right:6px}
+nav button.on .n{background:var(--blue);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.lead{background:#fff;border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin-bottom:14px;color:var(--grey)}
+.lead b{color:var(--ink)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1.15fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--blue);display:flex;align-items:center;gap:8px}
+.card h3 .tag{margin-left:auto;font-size:11px;font-weight:600;color:var(--grey)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi .v{font-size:22px;font-weight:800;color:var(--blue)}.kpi .l{font-size:12px;color:var(--grey)}
+.kpi .d{font-size:12px;font-weight:700}.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);font-weight:700;padding:6px;border-bottom:2px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--tint2)}tr.sel{background:var(--tint)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.a-H{background:#E3EAF7;color:var(--blue)}.a-U{background:#FDE6E7;color:#B3141A}.a-R{background:#E6F2E7;color:#2E6B31}
+.bar{height:8px;background:#E8ECF3;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.mods{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:560px){.mods{grid-template-columns:1fr}}
+.mod{border:1.5px solid var(--line);border-radius:9px;padding:9px 10px;display:flex;gap:9px;align-items:flex-start;cursor:pointer;background:#fff;user-select:none}
+.mod.on{border-color:var(--blue);background:var(--tint2)}
+.mod .ck{width:18px;height:18px;border-radius:5px;border:2px solid #AAB4C6;flex:none;margin-top:2px;display:grid;place-items:center;color:#fff;font-size:12px}
+.mod.on .ck{background:var(--blue);border-color:var(--blue)}
+.mod .t{font-weight:700;font-size:13px}.mod .s{font-size:11.5px;color:var(--grey)}
+.mod .rec{font-size:10px;font-weight:800;color:var(--good);margin-left:4px}
+.mod.lock{opacity:.45;cursor:not-allowed}
+.fit{display:grid;grid-template-columns:70px 1fr 92px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.fit .bar{height:12px}.fit .bar i.over{background:var(--bad)}
+.warn{background:#FFF4E5;border:1px solid #F5C77E;color:#7A4600;padding:8px 10px;border-radius:8px;font-size:12.5px;margin-top:8px}
+.ok{background:#EAF5EB;border:1px solid #A9D3AC;color:#245C27;padding:8px 10px;border-radius:8px;font-size:12.5px;margin-top:8px}
+.big{font-size:26px;font-weight:800;color:var(--blue);line-height:1.1}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+.small{font-size:12px;color:var(--grey)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.util{position:relative;height:150px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);margin:8px 0 4px 34px;display:flex;align-items:flex-end;gap:14%;padding:0 8%}
+.util .b{flex:1;background:#B9C4D8;border-radius:5px 5px 0 0;position:relative;min-height:2px}
+.util .b.me{background:var(--blue)}
+.util .b span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-weight:800;font-size:12px}
+.util .band{position:absolute;left:0;right:0;background:rgba(46,125,50,.12);border-top:1px dashed var(--good);border-bottom:1px dashed var(--good)}
+.util .band em{position:absolute;right:4px;top:2px;font-size:10px;color:var(--good);font-style:normal;font-weight:700}
+.util .ax{position:absolute;left:-34px;font-size:10px;color:var(--grey)}
+.ulab{display:flex;gap:14%;padding:0 8%;margin-left:34px;font-size:11px;color:var(--grey);text-align:center}.ulab div{flex:1}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.flow div{flex:1;min-width:110px;background:var(--tint2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}
+.flow b{display:block;color:var(--blue);font-size:12.5px}
+.q{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.q .p{width:10px;height:10px;border-radius:50%;flex:none}.q .w{flex:1}.q .w b{display:block;font-size:13px}.q .w span{font-size:12px;color:var(--grey)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:7px;padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.done{opacity:.5;text-decoration:line-through}
+svg text{font-family:inherit}
+footer{max-width:1180px;margin:0 auto;padding:4px 16px 24px;font-size:11.5px;color:var(--grey)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--grey);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo"><b>HP</b></div>
+    <div><h1>HP Retail 360 · Outlet Kit Builder</h1><div class="sub">Fit every outlet. One promise. One dealer system. Pilot: Mumbai–Pune freight corridor</div></div>
+    <span class="sample">PROTOTYPE · SAMPLE DATA</span>
+  </div>
+  <nav id="tabs">
+    <button class="on" data-t="fit"><span class="n">1</span>Fit the corridor</button>
+    <button data-t="kit"><span class="n">2</span>Build the kit</button>
+    <button data-t="promise"><span class="n">3</span>One HP Promise</button>
+    <button data-t="field"><span class="n">4</span>Dealer &amp; field desk</button>
+    <button data-t="pilot"><span class="n">5</span>Pilot tracker</button>
+  </nav>
+</header>
+
+<main>
+<!-- 1 FIT -->
+<section id="fit" class="on">
+  <div class="lead"><b>Step 1: score every outlet on data HPCL already holds</b> (sales mix from outlet automation, land, spare power, water, nearby demand) and give it an archetype. Tap an outlet to build its kit.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Mumbai–Pune corridor · 10 pilot candidates <span class="tag">sample outlets</span></h3>
+      <svg id="map" viewBox="0 0 560 300" width="100%" style="display:block"></svg>
+      <div class="legend"><span><i style="background:#1D4384"></i>Highway &amp; fleet</span><span><i style="background:#EA2127"></i>Urban commuter</span><span><i style="background:#43A047"></i>Semi-urban &amp; rural</span><span>Pin size = fit score</span></div>
+    </div>
+    <div class="card">
+      <h3>Fit scores <span class="tag">tap a row</span></h3>
+      <div style="overflow-x:auto"><table id="fitTable"></table></div>
+    </div>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    <div class="kpi"><div class="v">5 inputs</div><div class="l">traffic mix, spare land, spare kVA, water, nearby demand</div></div>
+    <div class="kpi"><div class="v">3 archetypes</div><div class="l">urban commuter · highway &amp; fleet · semi-urban &amp; rural</div></div>
+    <div class="kpi"><div class="v">12 modules</div><div class="l">each with partner, revenue template, SOP and safety check</div></div>
+    <div class="kpi"><div class="v">Quarterly</div><div class="l">re-score: weak modules get swapped</div></div>
+  </div>
+</section>
+
+<!-- 2 KIT -->
+<section id="kit">
+  <div class="lead"><b>Step 2: anchor first, then the kit.</b> A module gets capex only when a demand anchor is signed. Modules are pre-cleared (layout, PESO check, power, partner from HPCL's EOI panel, standard terms); switch them on or off and the fit, money and payback update.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3 id="kitTitle">Outlet</h3>
+      <div class="small" id="kitMeta"></div>
+      <div id="anc" style="margin-top:10px"></div><div class="mods" id="mods" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Will it fit the site?</h3>
+        <div id="fitBars"></div>
+        <div id="fitMsg"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Who funds, who earns <span class="tag">illustrative template</span></h3>
+        <div class="row">
+          <div><div class="small">Site income / month</div><div class="big" id="mContr">₹0</div></div>
+          <div><div class="small">Dealer share (rev-share option)</div><div class="big" id="mDealer">₹0</div></div>
+          <div><div class="small">Payback</div><div class="big" id="mPay">–</div></div>
+        </div>
+        <div style="margin-top:10px" class="small" id="mCapex"></div>
+        <div class="bar" style="height:12px;margin-top:6px;display:flex"><i id="cP" style="background:#7E93BE"></i><i id="cH" style="background:var(--blue)"></i><i id="cD" style="background:var(--red)"></i></div>
+        <div class="legend"><span><i style="background:#7E93BE"></i>Partner funds</span><span><i style="background:var(--blue)"></i>HPCL funds</span><span><i style="background:var(--red)"></i>Dealer funds</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px" id="evCard">
+    <h3>EV charging: a fleet books a block, walk-ins buy the rest <span class="tag">2 × 60 kW DC</span></h3>
+    <div class="grid g2">
+      <div>
+        <div class="small">Hours a day booked by a fleet on take-or-pay (paid whether used or not)</div>
+        <input type="range" id="blk" min="0" max="12" step="1" value="8">
+        <div class="small">Walk-in use today (public average 1–5%)</div>
+        <input type="range" id="walk" min="1" max="8" step="1" value="3">
+        <div class="ok" id="evMsg"></div>
+      </div>
+      <div>
+        <div class="util" id="util"></div>
+        <div class="ulab"><div>Walk-in only</div><div>With fleet block</div><div>HPCL's bar</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 PROMISE -->
+<section id="promise">
+  <div class="lead"><b>Step 3: one promise for every service on the forecourt.</b> A complaint about the café is logged, timed and fixed like a fuel complaint. Customers raise it in HP Pay; partners are held to SLAs.</div>
+  <div class="card">
+    <h3>How a complaint moves</h3>
+    <div class="flow">
+      <div><b>1 · Raise</b>Scan the outlet QR or open HP Pay; pick the service</div>
+      <div><b>2 · Route</b>Goes to the dealer or partner that runs it, with a fix-time target</div>
+      <div><b>3 · Fix</b>Partner or dealer closes it; customer confirms</div>
+      <div><b>4 · Escalate</b>Missed target goes to the field officer's queue</div>
+      <div><b>5 · Learn</b>Repeat misses lower the module's score at re-fit</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Promise board · pilot outlets, last 30 days <span class="tag">sample</span></h3>
+    <div style="overflow-x:auto"><table id="promTable"></table></div>
+  </div>
+</section>
+
+<!-- 4 FIELD -->
+<section id="field">
+  <div class="lead"><b>Step 4: one desk for dealers, partners and field officers.</b> Partners are empanelled once by HPCL; dealers switch modules on from a catalogue and see one settlement; field officers get a queue of exceptions instead of a fixed visit rota.</div>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Field officer queue · Pune region <span class="tag">sorted by risk</span></h3>
+      <div id="queue"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Module pipeline · corridor</h3>
+        <div id="pipe"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>Dealer settlement · <span id="setlName" style="color:var(--ink)"></span> <span class="tag">this month</span></h3>
+        <table id="setl"></table>
+        <div class="small" style="margin-top:6px">CSA referral pay is funded by partners and paid only on completed, unrefunded services.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 PILOT -->
+<section id="pilot">
+  <div class="lead"><b>Step 5: a 6-month pilot on 10 anchor outlets, judged against 10 matched control outlets.</b> We add corridors only when pilot outlets beat the controls and are on track to pay back.</div>
+  <div class="grid g4" id="pkpi"></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Non-fuel site income per outlet, ₹ lakh / month <span class="tag">pilot vs control outlets</span></h3><svg id="trend" viewBox="0 0 520 220" width="100%"></svg></div>
+    <div class="card"><h3>Scale-up gate</h3><div id="gate"></div></div>
+  </div>
+</section>
+</main>
+<footer>Prototype by Team Hell Power for HPCL Power Lab 3.0 (Retail). <b>All outlet names and figures are invented sample data, not HPCL data.</b> Money figures follow an illustrative template: partner modules pay a site fee (~8% of sales) shared 60:40 dealer:HPCL; dealers may choose fixed rent instead. Real terms come from EOI bids and the pilot.</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const inr=v=>'₹'+(v>=1?v.toFixed(1)+' L':Math.round(v*100)+'k');
+// ---------- sample outlets (x,y on the sketch map) ----------
+const OUT=[
+ {id:'O1',anc:['JNPA container fleet, 120 trucks: LOI for an 8 h overnight charging block','Kalamboli steel market: 400+ truck trips a day'],name:'Kalamboli Fleet Plaza',km:'NH48 · km 12',a:'H',x:70,y:120,fuel:620,fleet:72,land:2400,kva:320,water:9000,dem:{food:1.3,care:1.2,ev:1.4,rest:1.5,local:.6,conv:1.0}},
+ {id:'O2',anc:['Regional bus depot 3 km: talks on CNG + driver rest'],name:'Panvel Bypass',km:'NH48 · km 18',a:'H',x:112,y:150,fuel:540,fleet:64,land:1800,kva:240,water:7000,dem:{food:1.2,care:1.1,ev:1.2,rest:1.3,local:.7,conv:1.0}},
+ {id:'O3',anc:['College campus 1 km: 6,000 students','Delivery-rider hub 2 km'],name:'Kharghar Sector 7',km:'Navi Mumbai city',a:'U',x:58,y:70,fuel:310,fleet:12,land:350,kva:90,water:2000,dem:{food:1.1,care:1.3,ev:1.0,rest:.2,local:1.0,conv:1.4}},
+ {id:'O4',anc:['Toll plaza queue: 9,000 trucks a day','QSR partner from EOI panel ready to fit out'],name:'Khalapur Toll Approach',km:'Expressway · km 46',a:'H',x:205,y:170,fuel:700,fleet:68,land:3200,kva:300,water:9000,dem:{food:1.5,care:1.0,ev:1.3,rest:1.6,local:.5,conv:1.1}},
+ {id:'O5',anc:['Weekly market: farm diesel and LPG demand'],name:'Khopoli Town',km:'Old NH48',a:'R',x:236,y:220,fuel:180,fleet:20,land:600,kva:45,water:1500,dem:{food:.7,care:.8,ev:.4,rest:.3,local:1.4,conv:.8}},
+ {id:'O6',anc:['Tourist traffic: weekend food demand'],name:'Lonavala Ghat Top',km:'Expressway · km 64',a:'H',x:300,y:130,fuel:480,fleet:45,land:1400,kva:110,water:4000,dem:{food:1.6,care:.9,ev:1.1,rest:1.0,local:.6,conv:1.3}},
+ {id:'O7',anc:['Village cluster of 14 villages; no bank branch within 6 km'],name:'Kamshet Village Road',km:'Old NH48 · rural',a:'R',x:356,y:208,fuel:150,fleet:15,land:900,kva:40,water:1200,dem:{food:.6,care:.7,ev:.3,rest:.4,local:1.5,conv:.7}},
+ {id:'O8',anc:['MIDC e-bus and e-truck fleet: 40 vehicles, depot 1 km','Factory shift workers: 3 shifts a day'],name:'Talegaon MIDC Gate',km:'Industrial belt',a:'H',x:420,y:150,fuel:560,fleet:66,land:2000,kva:280,water:8000,dem:{food:1.1,care:1.2,ev:1.5,rest:1.2,local:.7,conv:.9}},
+ {id:'O9',anc:['EIM truck swap-and-charge hub planned on corridor','Chakan auto cluster: 1,500 truck trips a day'],name:'Chakan Truck Terminal',km:'Freight hub',a:'H',x:470,y:95,fuel:820,fleet:78,land:4000,kva:330,water:10000,dem:{food:1.3,care:1.3,ev:1.6,rest:1.7,local:.5,conv:.9}},
+ {id:'O10',anc:['Cab aggregator EV fleet: 60 cars want daytime top-ups'],name:'Pimpri Chowk',km:'Pune city',a:'U',x:505,y:178,fuel:360,fleet:10,land:300,kva:80,water:2000,dem:{food:1.2,care:1.4,ev:1.2,rest:.1,local:1.1,conv:1.5}},
+];
+const ARC={H:'Highway & fleet',U:'Urban commuter',R:'Semi-urban & rural'};
+const ACOL={H:'#1D4384',U:'#EA2127',R:'#43A047'};
+// ---------- module library ----------
+// area m2, kVA, water L/day, capex ₹L split [partner,hpcl,dealer], base contribution ₹L/month, demand key, archetypes recommended
+const MOD=[
+ {k:'store',n:'HaPpyShop convenience store (partner)',d:'conv',area:60,kva:15,w:200,cap:[12,0,6],c:0.5,rec:'HU'},
+ {k:'qsr',n:'QSR / food court (empanelled brand)',d:'food',area:140,kva:45,w:2500,cap:[40,0,5],c:1.0,rec:'H'},
+ {k:'tea',n:'Tea & snacks counter',d:'food',area:20,kva:5,w:300,cap:[0,0,4],c:0.3,rec:'UR'},
+ {k:'care',n:'Quick vehicle care (Petromin-type)',d:'care',area:160,kva:25,w:1500,cap:[30,0,0],c:0.6,rec:'HU'},
+ {k:'puc',n:'PUC check, tyres & air',d:'care',area:15,kva:5,w:0,cap:[0,0,3],c:0.25,rec:'HUR'},
+ {k:'ev',n:'EV fast charging 2 × 60 kW',d:'ev',area:40,kva:150,w:0,cap:[0,38,0],c:0,rec:'HU',ev:1},
+ {k:'rest',n:'Truck rest + bookable parking',d:'rest',area:1500,kva:10,w:3000,cap:[0,20,5],c:0.8,rec:'H'},
+ {k:'fleet',n:'Fleet desk (DT Plus card, fleet billing)',d:'rest',area:8,kva:2,w:0,cap:[0,2,0],c:0.3,rec:'H'},
+ {k:'bank',n:'Bank kiosk / ATM',d:'local',area:6,kva:2,w:0,cap:[0,0,0],c:0.15,rec:'UR'},
+ {k:'parcel',n:'Parcel pick-up & drop point',d:'local',area:6,kva:1,w:0,cap:[0,0,.5],c:0.1,rec:'UR'},
+ {k:'lpg',n:'5 kg LPG + lubes counter',d:'local',area:10,kva:0,w:0,cap:[0,0,1],c:0.2,rec:'R'},
+ {k:'agri',n:'Farm inputs & diesel credit desk',d:'local',area:25,kva:2,w:0,cap:[0,0,2],c:0.25,rec:'R'},
+];
+let cur=OUT[0], on={}, blk=8, walk=3;
+function score(o){ // simple fit score 0-100
+  const t=o.fuel/8.2, f=o.fleet, l=Math.min(100,o.land/40), p=Math.min(100,o.kva/2.5), dmax=Math.max(...Object.values(o.dem))*60;
+  return Math.round(.25*t+.25*f+.2*l+.15*p+.15*dmax);
+}
+// ---------- tabs ----------
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function go(t){$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('section').forEach(s=>s.classList.toggle('on',s.id===t));window.scrollTo({top:0,behavior:'smooth'});}
+// ---------- map ----------
+function drawMap(){
+  const s=$('#map');let h='';
+  h+='<rect x="0" y="0" width="560" height="300" rx="10" fill="#F5F8FC"/>';
+  h+='<path d="M20 60 Q 60 40 90 70" stroke="#BFD3EE" stroke-width="18" fill="none" stroke-linecap="round" opacity=".7"/>'; // creek hint
+  h+='<text x="18" y="30" font-size="12" font-weight="700" fill="#1D4384">MUMBAI / JNPA</text><text x="470" y="40" font-size="12" font-weight="700" fill="#1D4384">PUNE</text>';
+  h+='<path d="M40 115 C 140 120, 170 190, 260 160 S 380 120, 440 140 S 520 160, 540 165" stroke="#C9D2E2" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  h+='<path d="M40 115 C 140 120, 170 190, 260 160 S 380 120, 440 140 S 520 160, 540 165" stroke="#fff" stroke-width="2" stroke-dasharray="10 8" fill="none"/>';
+  h+='<text x="150" y="285" font-size="11" fill="#5B6270">Mumbai–Pune Expressway / NH48 (sketch, not to scale)</text>';
+  h+='<path d="M200 235 l18 -40 l18 40z" fill="#D7E0EE"/><path d="M330 240 l22 -50 l22 50z" fill="#D7E0EE"/><text x="300" y="258" font-size="10" fill="#8A93A3">Western Ghats</text>';
+  OUT.forEach(o=>{const r=6+score(o)/9, sel=o===cur;
+    h+=`<g style="cursor:pointer" data-id="${o.id}"><circle cx="${o.x}" cy="${o.y}" r="${r+ (sel?4:0)}" fill="${ACOL[o.a]}" opacity="${sel?1:.85}" stroke="#fff" stroke-width="${sel?3:2}"/>`+
+       `<text x="${o.x}" y="${o.y+4}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${o.id.slice(1)}</text></g>`;});
+  s.innerHTML=h; s.querySelectorAll('g[data-id]').forEach(g=>g.onclick=()=>{pick(g.dataset.id);go('kit')});
+}
+function drawFitTable(){
+  let h='<tr><th>#</th><th>Outlet</th><th>Archetype</th><th>Fuel kl/mo</th><th>Fleet</th><th>Fit</th></tr>';
+  [...OUT].sort((a,b)=>score(b)-score(a)).forEach(o=>{const sc=score(o);
+    h+=`<tr class="pick ${o===cur?'sel':''}" data-id="${o.id}"><td><b>${o.id.slice(1)}</b></td><td><b>${o.name}</b><div class="small">${o.km}</div></td><td><span class="pill a-${o.a}">${ARC[o.a]}</span></td><td>${o.fuel}</td><td>${o.fleet}%</td><td style="min-width:80px"><b>${sc}</b><div class="bar"><i style="width:${sc}%"></i></div></td></tr>`;});
+  $('#fitTable').innerHTML=h; $$('#fitTable tr.pick').forEach(r=>r.onclick=()=>{pick(r.dataset.id);go('kit')});
+}
+function pick(id){cur=OUT.find(o=>o.id===id);on={};MOD.forEach(m=>{if(m.rec.includes(cur.a)&&fits(m))on[m.k]=true});
+  // trim to fit if needed
+  ['rest','qsr','care'].forEach(k=>{if(on[k]&&!siteOK())delete on[k]});
+  render();}
+function fits(m){return m.area<=cur.land*0.9 && m.kva<=cur.kva}
+function totals(){let a=0,k=0,w=0,cap=[0,0,0],c=0;MOD.forEach(m=>{if(!on[m.k])return;a+=m.area;k+=m.kva;w+=m.w;m.cap.forEach((v,i)=>cap[i]+=v);c+=m.ev?evContr():m.c*cur.dem[m.d];});return{a,k,w,cap,c}}
+function siteOK(){const t=totals();return t.a<=cur.land&&t.k<=cur.kva&&t.w<=cur.water}
+function util(){return Math.min(95,(on.ev?blk/24*100:0)+walk*(1-blk/24))}
+function evContr(){ // 120 kW, 70% avg power draw, ₹7/kWh margin (illustrative)
+  const u=util()/100, kwh=120*24*u*0.7; return kwh*30*7/1e5;}
+function render(){drawMap();drawFitTable();
+  $('#kitTitle').innerHTML=`${cur.id.slice(1)} · ${cur.name} <span class="pill a-${cur.a}" style="margin-left:auto">${ARC[cur.a]}</span>`;
+  $('#anc').innerHTML='<div class="small" style="font-weight:700;color:#1D4384;margin-bottom:4px">DEMAND ANCHORS (no anchor, no capex)</div>'+cur.anc.map(a=>`<div class="q" style="padding:5px 2px"><div class="p" style="background:var(--good)"></div><div class="w"><span style="color:var(--ink)">${a}</span></div></div>`).join('');
+  $('#kitMeta').innerHTML=`${cur.km} · fuel ${cur.fuel} kl/month · fleet share ${cur.fleet}% · spare land ${cur.land} m² · spare power ${cur.kva} kVA · water ${cur.water} L/day · fit score <b>${score(cur)}</b>`;
+  let h='';MOD.forEach(m=>{const ok=fits(m), rec=m.rec.includes(cur.a);
+    h+=`<div class="mod ${on[m.k]?'on':''} ${ok?'':'lock'}" data-k="${m.k}"><div class="ck">${on[m.k]?'✓':''}</div><div><div class="t">${m.n}${rec?'<span class="rec">FITS ARCHETYPE</span>':''}</div><div class="s">${m.area} m² · ${m.kva} kVA${m.w?' · '+m.w+' L water':''} · ${m.ev?'contribution from usage':'≈ '+inr(m.c*cur.dem[m.d])+'/mo'}${ok?'':' · <b>site too small</b>'}</div></div></div>`;});
+  $('#mods').innerHTML=h; $$('#mods .mod').forEach(d=>d.onclick=()=>{const m=MOD.find(x=>x.k===d.dataset.k);if(!fits(m))return;on[m.k]=!on[m.k];render();});
+  const t=totals(); const fb=(lab,u,cap,unit)=>{const p=Math.round(u/cap*100);return `<div class="fit"><div>${lab}</div><div class="bar"><i class="${p>100?'over':''}" style="width:${Math.min(100,p)}%"></i></div><div><b>${u.toLocaleString('en-IN')}</b> / ${cap.toLocaleString('en-IN')} ${unit}</div></div>`};
+  $('#fitBars').innerHTML=fb('Land',t.a,cur.land,'m²')+fb('Power',t.k,cur.kva,'kVA')+fb('Water',t.w,cur.water,'L');
+  $('#fitMsg').innerHTML=siteOK()?`<div class="ok">Kit fits this site. Safety SOP and PESO layout check attached to each module.</div>`:`<div class="warn">This kit does not fit: switch a module off or plan a power upgrade before launch.</div>`;
+  const cap=t.cap.reduce((a,b)=>a+b,0), dealer=t.c*0.6, dcap=t.cap[2];
+  $('#mContr').textContent=inr(t.c); $('#mDealer').textContent=inr(dealer);
+  const own=t.cap[1]+t.cap[2]; $('#mPay').textContent=t.c>0?Math.ceil(own/t.c)+' mo':'–';
+  $('#mCapex').innerHTML=`Capex ₹${cap.toFixed(1)} L: partners ₹${t.cap[0].toFixed(1)} L · HPCL ₹${t.cap[1].toFixed(1)} L · dealer ₹${dcap.toFixed(1)} L. Payback counts HPCL + dealer money only.`;
+  const pc=x=>cap?x/cap*100+'%':'0%'; $('#cP').style.width=pc(t.cap[0]);$('#cH').style.width=pc(t.cap[1]);$('#cD').style.width=pc(t.cap[2]);
+  // EV
+  $('#evCard').style.display=fits(MOD.find(m=>m.k==='ev'))?'block':'none';
+  const u=util(), base=walk; const H=150, y=v=>Math.min(1,v/40)*H;
+  $('#util').innerHTML=`<div class="band" style="bottom:${y(15)}px;height:${y(25)-y(15)}px"><em>15–25%</em></div><div class="ax" style="bottom:${y(0)-6}px">0%</div><div class="ax" style="bottom:${y(20)-6}px">20%</div><div class="ax" style="bottom:${y(40)-6}px">40%</div>`+
+    `<div class="b" style="height:${y(base)}px"><span>${base}%</span></div><div class="b me" style="height:${y(on.ev?u:base)}px"><span>${Math.round(on.ev?u:base)}%</span></div><div class="b" style="height:${y(20)}px;background:#A9D3AC"><span>15–25%</span></div>`;
+  $('#evMsg').className=u>=15&&on.ev?'ok':'warn';
+  $('#evMsg').innerHTML=on.ev?`${blk} booked hours pay for ${Math.round(blk/24*100)}% of the charger's day. With walk-in use on the other hours, paid use reaches <b>${Math.round(u)}%</b> ${u>=15?'— above HPCL\'s 15% bar.':'— still below HPCL\'s 15% bar.'} Contribution ≈ <b>${inr(evContr())}</b>/month.`:'Switch on the EV module to see the effect of a fleet block.';
+  $('#setlName').textContent=cur.name; drawSettle();
+}
+$('#blk').oninput=e=>{blk=+e.target.value;render()}; $('#walk').oninput=e=>{walk=+e.target.value;render()};
+// ---------- promise ----------
+const PROM=[['Fuel (quantity / quality)','Dealer',38,'2 h','1.5 h',92],['EV charging','CPO partner',21,'4 h','6.5 h',61],['Food court','QSR partner',17,'24 h','20 h',82],['Vehicle care','Care partner',9,'24 h','30 h',67],['Truck parking','Dealer',6,'2 h','1 h',100],['Washrooms','Dealer',14,'4 h','5 h',71]];
+function drawProm(){let h='<tr><th>Service</th><th>Run by</th><th>Complaints</th><th>Target</th><th>Median fix</th><th>Fixed in target</th></tr>';
+  PROM.forEach(r=>{const c=r[5]>=85?'var(--good)':r[5]>=70?'var(--warn)':'var(--bad)';h+=`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td style="min-width:120px"><b style="color:${c}">${r[5]}%</b><div class="bar"><i style="width:${r[5]}%;background:${c}"></i></div></td></tr>`});$('#promTable').innerHTML=h;}
+// ---------- field queue ----------
+const Q=[['#C62828','EV charger down 9 h · Chakan Truck Terminal','Partner SLA breached (4 h). Call CPO, log uptime credit.'],['#C62828','Short-fill complaint ×3 · Panvel Bypass','Same nozzle twice in a week. Calibration check + CCTV review.'],['#B36200','Food court hygiene score 2/5 · Khalapur','Partner corrective action due in 48 h.'],['#B36200','Truck bay booked but blocked · Kalamboli','Dealer to clear bays 3–5 before 22:00.'],['#1D4384','New module ready to launch · Talegaon EV','Verify safety layout and start the fleet block.'],['#1D4384','Washroom repeat complaint · Lonavala','Check cleaning roster; customer called back.']];
+function drawQueue(){$('#queue').innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><div class="p" style="background:${q[0]}"></div><div class="w"><b>${q[1]}</b><span>${q[2]}</span></div><button class="btn ghost" onclick="this.parentNode.classList.add('done');this.textContent='Verified ✓';this.disabled=true">Verify &amp; close</button></div>`).join('');
+  const P=[['Proposed',6],['Approved',4],['Onboarding',5],['Live',9]];$('#pipe').innerHTML=P.map(p=>`<div class="fit"><div>${p[0]}</div><div class="bar"><i style="width:${p[1]*10}%"></i></div><div><b>${p[1]}</b> modules</div></div>`).join('');}
+function drawSettle(){const t=totals();let rows=MOD.filter(m=>on[m.k]).map(m=>{const c=m.ev?evContr():m.c*cur.dem[m.d];return [m.n,c,c*.6]});
+  let h='<tr><th>Module</th><th>Contribution</th><th>Dealer 60%</th></tr>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${inr(r[1])}</td><td><b>${inr(r[2])}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${inr(t.c)}</b></td><td><b>${inr(t.c*.6)}</b></td></tr>`;$('#setl').innerHTML=h;}
+// ---------- pilot ----------
+function drawPilot(){const K=[['₹3.9 L','Non-fuel site income / outlet / month','+₹2.0 L vs control outlets',1],['31%','EV charger utilisation (fleet-block sites)','from 3%',1],['84%','Complaints fixed within target','from 58%',1],['+6%','Fleet diesel volume (enrolled fleets)','vs same months last year',1]];
+  $('#pkpi').innerHTML=K.map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div><div class="d up">${k[2]}</div></div>`).join('');
+  const base=[1.7,1.8,1.8,1.9,1.9,1.9], pil=[1.8,2.1,2.6,3.1,3.6,3.9];const X=i=>50+i*86, Y=v=>190-v*34;
+  let h='';[0,1,2,3,4,5].forEach(v=>{h+=`<line x1="40" x2="510" y1="${Y(v)}" y2="${Y(v)}" stroke="#EEF1F6"/><text x="30" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#8A93A3">${v}</text>`});
+  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');
+  h+=`<path d="${path(base)}" stroke="#AAB4C6" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/><path d="${path(pil)}" stroke="#1D4384" stroke-width="3" fill="none"/>`;
+  pil.forEach((v,i)=>h+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#1D4384"/><text x="${X(i)}" y="210" font-size="11" text-anchor="middle" fill="#5B6270">M${i+1}</text>`);
+  h+=`<text x="${X(5)-4}" y="${Y(3.9)-10}" font-size="12" font-weight="800" text-anchor="end" fill="#1D4384">pilot ₹3.9 L</text><text x="${X(5)-4}" y="${Y(1.9)+18}" font-size="11" text-anchor="end" fill="#8A93A3">control ₹1.9 L</text>`;
+  $('#trend').innerHTML=h;
+  const G=[['Pilot outlets beat matched controls on non-fuel contribution',true],['On track to pay back HPCL + dealer money within 3 years',true],['Fleet-block chargers above HPCL\'s 15% bar',true],['Kit approval to launch under 60 days',true],['Complaints fixed in target ≥ 80% for partner services',false],['No safety incident linked to a new module',true]];
+  $('#gate').innerHTML=G.map(g=>`<div class="q"><div class="p" style="background:${g[1]?'var(--good)':'var(--warn)'}"></div><div class="w"><b>${g[0]}</b><span>${g[1]?'Met in sample run':'Not yet: food and care partners behind; fix before adding corridors'}</span></div></div>`).join('')+'<div class="small" style="margin-top:8px">If all are met: Delhi–Jaipur and Chennai–Bengaluru corridors next, then urban and rural kits.</div>';}
+pick('O1');drawProm();drawQueue();drawPilot();
+</script>
+</body>
+</html>
