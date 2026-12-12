@@ -34,7 +34,9 @@ b,strong{font-weight:700}
 .mark span{font-weight:800;color:var(--blue);font-size:14px;letter-spacing:-.5px}
 .brand{line-height:1.15;min-width:0}
 .brand b{display:block;font-size:17px}
-.brand span{font-size:13px;opacity:.82}
+.brand .sub{font-size:13px;opacity:.82}
+.m-only{display:none}
+@media (max-width:899px){.m-only{display:inline-block}}
 .outlet-chip{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;max-width:52vw;color:#fff}
 .outlet-chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff;flex:none}
 .outlet-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
@@ -180,7 +182,8 @@ footer{font-size:13px;color:var(--muted);padding:6px 2px 0;max-width:80ch}
   .sumbar .f{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
   .sumbar .f.ok{background:#2E8B48}.sumbar .f.no{background:var(--red)}
   body.on-kit main{padding-bottom:calc(var(--tab-h) + 86px + env(safe-area-inset-bottom))}
-  .topbar .brand span{display:none}
+  .topbar .brand .sub{display:none}
+  .topbar .brand .sample{font-size:11px;padding:0 8px;margin-top:2px}
 }
 @media (max-width:380px){ .money .v{font-size:21px} .outlet-chip{max-width:44vw} }
 
@@ -216,7 +219,7 @@ footer{font-size:13px;color:var(--muted);padding:6px 2px 0;max-width:80ch}
 <body>
 <header class="topbar">
   <div class="mark" aria-hidden="true"><span>HP</span></div>
-  <div class="brand"><b>HP Retail 360</b><span>Outlet Kit Builder</span></div>
+  <div class="brand"><b>HP Retail 360</b><span class="sub">Outlet Kit Builder</span><span class="sample m-only">Sample data</span></div>
   <button class="outlet-chip" id="chip" aria-label="Change outlet"><i id="chipNo"></i><span id="chipName"></span></button>
 </header>
 
@@ -263,7 +266,7 @@ footer{font-size:13px;color:var(--muted);padding:6px 2px 0;max-width:80ch}
   <div class="cols c2">
     <div class="stack">
       <div class="panel">
-        <h3>Demand anchors</h3>
+        <h3>Demand anchors <span class="chip" style="background:var(--red-soft);color:#B3141A;vertical-align:2px">Sample, not real commitments</span></h3>
         <ul class="anchors" id="anc"></ul>
         <div class="rule">No signed anchor, no HPCL or dealer capex on heavy modules. Micro-kits need only the site check.</div>
       </div>
@@ -281,7 +284,7 @@ footer{font-size:13px;color:var(--muted);padding:6px 2px 0;max-width:80ch}
         <div id="fitMsg"></div>
       </div>
       <div class="panel">
-        <h3>Who funds, who earns</h3>
+        <h3>Who funds, who earns <span class="chip" style="background:var(--red-soft);color:#B3141A;vertical-align:2px">Sample figures</span></h3>
         <div class="money">
           <div><div class="l">Site income a month</div><div class="v" id="mContr">₹0</div></div>
           <div><div class="l">Dealer share at 60%</div><div class="v" id="mDealer">₹0</div></div>
@@ -383,7 +386,7 @@ const fmt=n=>n.toLocaleString('en-IN');
 // anchors: [text, module it unlocks ('' = demand signal only), status]
 const OUT=[
  {id:'O1',name:'Kalamboli Fleet Plaza',km:'NH48, km 12',a:'H',x:70,y:120,fuel:620,fleet:72,land:2400,kva:320,water:9000,dem:{food:1.3,care:1.2,ev:1.4,rest:1.5,local:.6,conv:1.0},
-  anc:[['JNPA container fleet, 120 trucks: signed LOI for an 8-hour overnight charging block','ev','signed'],['Truckers\' association MoU for bookable parking (Kalamboli steel market, 400+ truck trips a day)','rest','signed']]},
+  anc:[['Port container fleet, 120 trucks: signed LOI for an 8-hour overnight charging block','ev','signed'],['Truckers\' association MoU for bookable parking (Kalamboli steel market, 400+ truck trips a day)','rest','signed']]},
  {id:'O2',name:'Panvel Bypass',km:'NH48, km 18',a:'H',x:112,y:150,fuel:540,fleet:64,land:1800,kva:240,water:7000,dem:{food:1.2,care:1.1,ev:1.2,rest:1.3,local:.7,conv:1.0},
   anc:[['Regional bus depot 3 km away: talks on driver rest and food','rest','talks']]},
  {id:'O3',name:'Kharghar Sector 7',km:'Navi Mumbai city',a:'U',x:58,y:70,fuel:310,fleet:12,land:350,kva:90,water:2000,dem:{food:1.1,care:1.3,ev:1.0,rest:.2,local:1.0,conv:1.4},
